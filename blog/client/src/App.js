@@ -11,21 +11,18 @@ function App() {
   const [commentInputs, setCommentInputs] = useState({});
 
   useEffect(() => {
-    axios.get('http://localhost:4000/posts')
+    axios.get('http://localhost:4002/posts')
       .then(response => {
-        setPosts(response.data);
-        Object.keys(response.data).forEach(postId => {
-          axios.get(`http://localhost:4001/posts/${postId}/comments`)
-            .then(commentResponse => {
-              setComments(prevComments => ({
-                ...prevComments,
-                [postId]: commentResponse.data
-              }));
-            })
-            .catch(error => console.error(`Error fetching comments for post ${postId}:`, error));
+        const postsData = response.data.posts;
+        setPosts(postsData);
+        
+        const commentsData = {};
+        Object.keys(postsData).forEach(postId => {
+          commentsData[postId] = postsData[postId].comments || [];
         });
+        setComments(commentsData);
       })
-      .catch(error => console.error('Error fetching posts:', error));
+      .catch(error => console.error('Error fetching posts from query-service:', error));
   }, []);
 
   const handleSubmit = (e) => {
@@ -34,9 +31,19 @@ function App() {
 
     axios.post('http://localhost:4000/posts', { title })
       .then(response => {
-        const newPost = response.data;
-        setPosts(prevPosts => ({ ...prevPosts, [newPost.id]: newPost }));
-        setComments(prevComments => ({ ...prevComments, [newPost.id]: [] }));
+        axios.get('http://localhost:4002/posts')
+          .then(queryResponse => {
+            const postsData = queryResponse.data.posts;
+            setPosts(postsData);
+            
+            const commentsData = {};
+            Object.keys(postsData).forEach(postId => {
+              commentsData[postId] = postsData[postId].comments || [];
+            });
+            setComments(commentsData);
+          })
+          .catch(error => console.error('Error refreshing data from query-service:', error));
+        
         setTitle('');
       })
       .catch(error => console.error('Error creating post:', error));
@@ -60,10 +67,19 @@ function App() {
 
     axios.post(`http://localhost:4001/posts/${postId}/comments`, { content })
       .then(response => {
-        setComments(prevComments => ({
-          ...prevComments,
-          [postId]: response.data
-        }));
+        axios.get('http://localhost:4002/posts')
+          .then(queryResponse => {
+            const postsData = queryResponse.data.posts;
+            setPosts(postsData);
+            
+            const commentsData = {};
+            Object.keys(postsData).forEach(postId => {
+              commentsData[postId] = postsData[postId].comments || [];
+            });
+            setComments(commentsData);
+          })
+          .catch(error => console.error('Error refreshing data from query-service:', error));
+        
         setCommentInputs(prevInputs => ({
           ...prevInputs,
           [postId]: ''

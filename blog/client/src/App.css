@@ -165,6 +165,46 @@
   font-size: 0.9rem;
 }
 
+.comment-status {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 12px;
+  margin-left: 8px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.comment-item.approved {
+  background-color: #c8e6c9;
+  border-left: 3px solid #4CAF50;
+}
+
+.comment-item.approved .comment-status {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.comment-item.pending {
+  background-color: #fff3cd;
+  border-left: 3px solid #ffc107;
+}
+
+.comment-item.pending .comment-status {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.comment-item.rejected {
+  background-color: #f8d7da;
+  border-left: 3px solid #dc3545;
+}
+
+.comment-item.rejected .comment-status {
+  background-color: #dc3545;
+  color: white;
+}
+
 .comment-form {
   display: flex;
   gap: 10px;
